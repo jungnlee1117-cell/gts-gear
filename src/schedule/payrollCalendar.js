@@ -44,6 +44,10 @@ export function isWeeklySlotEffectiveOnDate(slot, dateStr) {
   const to = slot.effective_to ? String(slot.effective_to).slice(0, 10) : null;
   if (from && dateStr < from) return false;
   if (to && dateStr > to) return false;
+  // 계약 종료된 기관: 종료일 이후 수업은 일정에서 제외
+  const inst = slot.institutions;
+  if (inst?.is_active === false && inst.contract_end_date
+    && dateStr > String(inst.contract_end_date).slice(0, 10)) return false;
   return true;
 }
 

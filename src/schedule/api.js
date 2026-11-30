@@ -74,7 +74,7 @@ async function enrichWeeklySlotsWithInstitutions(slots) {
 
   const { data: adminInsts, error: adminErr } = await scheduleSupabase
     .from("institutions")
-    .select("id, name, address, parking_info")
+    .select("id, name, address, parking_info, is_active, contract_end_date")
     .in("id", missingIds);
   if (!adminErr) {
     for (const inst of adminInsts || []) nameById.set(inst.id, inst);
@@ -635,7 +635,7 @@ export async function fetchWeeklySchedule(institutionId, teacherId) {
   const { data, error } = await fetchAllPages(() => {
     let q = scheduleSupabase
       .from("institution_weekly_schedule")
-      .select("*, institutions(id, name, address, parking_info), teachers!institution_weekly_schedule_teacher_id_fkey(id, name)");
+      .select("*, institutions(id, name, address, parking_info, is_active, contract_end_date), teachers!institution_weekly_schedule_teacher_id_fkey(id, name)");
     if (institutionId) q = q.eq("institution_id", institutionId);
     if (teacherId) q = q.eq("teacher_id", teacherId);
     return q;

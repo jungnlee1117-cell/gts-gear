@@ -377,7 +377,7 @@ export async function runClassCheckinReminders(adminClient: any, vapid: any, del
       .eq("is_finalized", true)),
     fetchAllPages(() => adminClient
       .from("institutions")
-      .select("id, name")),
+      .select("id, name, is_active, contract_end_date")),
   ]);
 
   if (slotsRes.error) throw new Error(slotsRes.error.message);
@@ -410,6 +410,11 @@ export async function runClassCheckinReminders(adminClient: any, vapid: any, del
     (institutionsRes.error ? [] : institutionsRes.data || [])
       .map((row: any) => [row.id, String(row.name || "").trim()])
       .filter((entry: [string, string]) => entry[0] && entry[1]),
+  );
+  const endedInstitutions = new Map<string, string>(
+    (institutionsRes.error ? [] : institutionsRes.data || [])
+      .filter((row: any) => row.is_active === false && row.contract_end_date)
+      .map((row: any) => [row.id, String(row.contract_end_date).slice(0, 10)]),
   );
   const sentMap = new Map<string, Set<number>>();
   for (const row of logRes.data || []) {
@@ -446,6 +451,8 @@ export async function runClassCheckinReminders(adminClient: any, vapid: any, del
   for (const dateStr of eachYmd(fromYmd, ymd)) {
     for (const item of collectPlannedForDate(slotsRes.data || [], hvRes.data || [], exceptions, dateStr, gearOnlyIds, institutionNames)) {
       if (isVacationOn(vacations, item.teacherId, dateStr)) continue;
+      const endedAt = item.institutionId ? endedInstitutions.get(item.institutionId) : null;
+      if (endedAt && dateStr > endedAt) continue;
       if (item.institutionId && finalizedKeys.has(`${item.institutionId}:${dateStr.slice(0, 7)}`)) continue;
       const planned = {
         source: item.source,
