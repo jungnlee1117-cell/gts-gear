@@ -1,3 +1,4 @@
+import CoachScriptLibrary from "./CoachScriptLibrary.jsx";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -207,6 +208,7 @@ function GearLibraryPagination({ page, totalPages, onChange }) {
 
 export default function GearScriptLibraryView({ onBack, onGoMain, onSelect, onNavigate, me }) {
   const navigate = useNavigate();
+  const [coachOpen,setCoachOpen]=useState(false);
   const { items, loading, error } = useGearItems();
   const [catFilter, setCatFilter] = useState("ALL");
   const [search, setSearch] = useState("");
@@ -300,6 +302,7 @@ export default function GearScriptLibraryView({ onBack, onGoMain, onSelect, onNa
     navigate(`/english-script/register?itemId=${encodeURIComponent(item.id)}`);
   };
 
+  if(coachOpen) return <EnglishProgramLayout onBack={onBack} onGoMain={onGoMain} onNavigate={onNavigate} me={me}><CoachScriptLibrary onBack={()=>setCoachOpen(false)}/></EnglishProgramLayout>;
   return (
     <EnglishProgramLayout
       activeId="gear-scripts"
@@ -330,6 +333,7 @@ export default function GearScriptLibraryView({ onBack, onGoMain, onSelect, onNa
           </button>
         </header>
 
+        <section className="coach-library-launch"><div><strong>한 수업을 처음부터 끝까지</strong><p>GTS Coach의 연습대본과 실제 수업대본을 함께 보세요.</p></div><button onClick={()=>setCoachOpen(true)}>수업대본 보기 →</button></section>
         <div className="eng-lib-toolbar">
           <div className="eng-lib-search-wrap">
             <Search size={18} className="eng-lib-search-icon" aria-hidden/>
