@@ -437,7 +437,7 @@ export async function fetchTeacherGearExtras(supabase, teacherUser) {
       .in("year_month", ymKeys)
       .order("week_number"),
     supabase.from("institution_weekly_schedule")
-      .select("day_of_week, institution_id, class_type, label, start_time, institutions(name)")
+      .select("day_of_week, institution_id, class_type, label, start_time, institutions(name, is_active, contract_end_date)")
       .eq("teacher_id", teacherId),
   ]);
 
@@ -466,7 +466,7 @@ export async function fetchTeacherGearExtras(supabase, teacherUser) {
     schedules: resolveRotationSchedules(schedRes.data || [], teacherUser, startYear),
     weeklyLists,
     monthWeeks,
-    weeklySlots: slotsRes.error ? [] : (slotsRes.data || []),
+    weeklySlots: slotsRes.error ? [] : (slotsRes.data || []).filter((s) => !(s?.institutions?.is_active === false && s.institutions.contract_end_date && new Date().toISOString().slice(0, 10) > String(s.institutions.contract_end_date).slice(0, 10))),
     rotationMissing: false,
   };
 }

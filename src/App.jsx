@@ -13407,7 +13407,7 @@ function EquipmentApp({ onBack, me, session }) {
           .in("year_month", ymKeys)
           .order("week_number"),
         fetchAllPages(() => supabase.from("institution_weekly_schedule")
-          .select("teacher_id, day_of_week, institution_id, class_type, label, start_time, effective_from, effective_to, institutions(name)")),
+          .select("teacher_id, day_of_week, institution_id, class_type, label, start_time, effective_from, effective_to, institutions(name, is_active, contract_end_date)")),
       ]);
 
       if (!rotSchedRes.error) setRotationSchedules(rotSchedRes.data || []);
@@ -13416,7 +13416,7 @@ function EquipmentApp({ onBack, me, session }) {
       }
       if (!weeklyListRes.error) setWeeklyLists(weeklyListRes.data || []);
       if (!monthWeeksRes.error) setMonthWeeks(monthWeeksRes.data || []);
-      if (!weeklySlotsRes.error) setWeeklySlotsAll(weeklySlotsRes.data || []);
+      if (!weeklySlotsRes.error) setWeeklySlotsAll((weeklySlotsRes.data || []).filter((s) => !(s?.institutions?.is_active === false && s.institutions.contract_end_date && new Date().toISOString().slice(0, 10) > String(s.institutions.contract_end_date).slice(0, 10))));
 
       const noticeList = await fetchNotices();
       setNotices(noticeList);

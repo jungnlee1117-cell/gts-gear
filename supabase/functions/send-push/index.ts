@@ -190,7 +190,9 @@ function isRegularClassSlot(slot: { class_type?: string; label?: string }) {
   return t === "정규" || t.includes("정규");
 }
 
-function slotEffectiveOn(slot: { effective_from?: string; effective_to?: string }, ymd: string) {
+function slotEffectiveOn(slot: { effective_from?: string; effective_to?: string; institutions?: any }, ymd: string) {
+  const inst = Array.isArray(slot?.institutions) ? slot.institutions[0] : slot?.institutions;
+  if (inst?.is_active === false && inst.contract_end_date && ymd > String(inst.contract_end_date).slice(0, 10)) return false;
   if (slot?.effective_from && ymd < slot.effective_from) return false;
   if (slot?.effective_to && ymd > slot.effective_to) return false;
   return true;
@@ -369,7 +371,7 @@ async function loadRegularClassGuideContext(adminClient) {
       .select("year_month, week_number, week_start_date, week_end_date")
       .in("year_month", ymKeys),
     fetchAllPages(() => adminClient.from("institution_weekly_schedule")
-      .select("teacher_id, day_of_week, class_type, label, effective_from, effective_to")),
+      .select("teacher_id, day_of_week, class_type, label, effective_from, effective_to, institutions(is_active, contract_end_date)")),
   ]);
 
   if (teachersRes.error) console.warn("[send-push] regular class guide teachers", teachersRes.error.message);
