@@ -230,6 +230,7 @@ export function buildBulkRevenueDrafts({
 }) {
   const drafts = {};
   for (const inst of institutions) {
+    if (isRevenueBlockedForMonth(inst, yearMonth)) continue;
     const mode = getInstitutionRevenueInputMode(inst, sessionRates, sessionCounts);
     if (mode === "partner") {
       drafts[inst.id] = { mode: "partner" };

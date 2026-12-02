@@ -1259,7 +1259,7 @@ export async function deleteMonthlySessionCount(id) {
 
 export async function loadBulkRevenueData(yearMonth) {
   const prevYm = previousYearMonth(yearMonth);
-  const [institutions, contracts, sessionCounts, prevSessionCounts, sessionRates, teachers] = await Promise.all([
+  const [allInstitutions, contracts, sessionCounts, prevSessionCounts, sessionRates, teachers] = await Promise.all([
     fetchInstitutions({ activeOnly: false }),
     fetchMonthlyContracts(),
     fetchMonthlySessionCounts(null, yearMonth),
@@ -1267,6 +1267,7 @@ export async function loadBulkRevenueData(yearMonth) {
     fetchSessionRates(),
     fetchTeachersUnfiltered(),
   ]);
+  const institutions = allInstitutions.filter(inst => !isRevenueBlockedForMonth(inst, yearMonth));
   const managerMap = {};
   teachers.forEach(t => { managerMap[t.id] = t; });
   const drafts = buildBulkRevenueDrafts({
@@ -1295,6 +1296,7 @@ export async function bulkSaveMonthlyRevenue({ yearMonth, institutions, drafts, 
     ? new Set(institutionIds.filter(Boolean))
     : null;
   for (const inst of institutions) {
+    if (isRevenueBlockedForMonth(inst, yearMonth)) continue;
     if (allow && !allow.has(inst.id)) continue;
     const draft = drafts[inst.id];
     if (!draft || draft.mode === "partner") continue;
