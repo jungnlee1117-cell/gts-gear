@@ -2229,6 +2229,10 @@ select.my-profile-input {
   cursor: pointer;
 }
 
+.hub-todo-calendar__detail-edit + .hub-todo-calendar__detail-delete {
+  margin-left: 2px;
+}
+
 .hub-todo-calendar__detail-delete {
   margin-left: auto;
   border: 0;

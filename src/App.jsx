@@ -12970,6 +12970,23 @@ function HubPage({ me, onSelect, onLogout, onChangePw }) {
     }
   };
 
+  const deleteCalendarTodo = async (id) => {
+    const target = todos.find(t => t.id === id);
+    if (!target) return;
+    if (!isSuperAdmin(me) && !(teacherTodoMode && target.assignee_id === me.id && target.created_by === me.id)) return;
+    const targets = !teacherTodoMode && target.spawn_group_id
+      ? todos.filter(t => t.spawn_group_id === target.spawn_group_id)
+      : [target];
+    const label = targets.length > 1 ? ` (배정된 ${targets.length}명 모두)` : "";
+    if (!window.confirm(`「${target.content}」${label} 할 일을 삭제할까요?`)) return;
+    const ids = targets.map(t => t.id);
+    const { data, error } = await supabase.from("admin_todos").delete().in("id", ids).select("id");
+    if (error) { alert(error.message || "할 일 삭제에 실패했습니다."); return; }
+    const removed = new Set((data || []).map(t => t.id));
+    setTodos(prev => prev.filter(t => !removed.has(t.id)));
+    if (removed.size !== ids.length) alert("일부 할 일을 삭제하지 못했습니다. 권한을 확인해 주세요.");
+  };
+
   const updateTodo = async (id, patch) => {
     const target = todos.find(t => t.id === id);
     if (teacherTodoMode && target?.created_by !== me.id) {
@@ -13089,6 +13106,7 @@ function HubPage({ me, onSelect, onLogout, onChangePw }) {
                 canRegisterEvents={canRegisterHubEvents}
                 canRegisterTodos={canRegisterHubTodos}
                 onToggleTodo={toggleTodo}
+                onRequestTodoDelete={deleteCalendarTodo}
                 onRequestTodoCreate={(date) => setQuickTodoRequest(previous => ({
                   date,
                   token: (previous?.token || 0) + 1,
