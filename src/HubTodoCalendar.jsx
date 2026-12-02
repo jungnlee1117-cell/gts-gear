@@ -416,6 +416,7 @@ export default function HubTodoCalendar({
   me = null,
   onRequestTodoCreate = null,
   onRequestTodoEdit = null,
+  canEditTodo = () => false,
   onToggleTodo = null,
 }) {
   const today = useMemo(() => new Date(), []);
@@ -1048,6 +1049,14 @@ export default function HubTodoCalendar({
             {selectedTodos.map(todo => (
               <li key={`todo-${todo.id}`} className={todo.is_completed ? "is-done" : ""}>
                 <i className="is-todo"/><span>{todo.content}</span>
+                {onRequestTodoEdit && canEditTodo(todo) ? (
+                  <button
+                    type="button"
+                    className="hub-todo-calendar__detail-edit"
+                    aria-label={`${todo.content} 날짜 변경`}
+                    onClick={() => onRequestTodoEdit(todo.id)}
+                  >날짜 변경</button>
+                ) : null}
               </li>
             ))}
             {selectedVacations.map(vacation => (
@@ -1113,7 +1122,7 @@ export default function HubTodoCalendar({
                   {choiceTodos.map(todo => (
                     <li key={`ct-${todo.id}`} className={todo.is_completed ? "is-done" : ""}>
                       <i className="is-todo"/><span>{todo.content}</span>
-                      {onRequestTodoEdit ? (
+                      {onRequestTodoEdit && canEditTodo(todo) ? (
                         <button
                           type="button"
                           className="sch-btn sch-btn--ghost sch-btn--sm"

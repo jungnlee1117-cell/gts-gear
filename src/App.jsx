@@ -8563,7 +8563,8 @@ function AdminTodoSection({
     setPriority(
       todo.priority === "urgent" ? "urgent"
         : todo.priority === "important" ? "important"
-          : "normal",
+          : todo.priority === "low" ? "low"
+            : "normal",
     );
     setStart(todo.start_date ? String(todo.start_date).slice(0, 10) : "");
     setDue(todo.due_date ? String(todo.due_date).slice(0, 10) : "");
@@ -8639,7 +8640,7 @@ function AdminTodoSection({
         const saved = await onUpdate?.(editingTodo.id, {
           content: c,
           assignee_id: audienceMode === "shared" ? null : (assignee || editingTodo.assignee_id || null),
-          priority: priority === "urgent" ? "urgent" : priority === "important" ? "important" : "normal",
+          priority: priority === "urgent" ? "urgent" : priority === "important" ? "important" : priority === "low" ? "low" : "normal",
           start_date: toKstDateOnly(start),
           due_date: toKstDateOnly(due),
           checklist,
@@ -8998,12 +8999,13 @@ function AdminTodoSection({
                   <option value="urgent">긴급</option>
                   <option value="important">중요</option>
                   <option value="normal">일반</option>
+                  <option value="low">낮음</option>
                 </select>
               </div>
               <div className="admin-todo-add-controls__dates">
                 <div>
                   <label style={fieldLabel} htmlFor="admin-todo-due">마감일</label>
-                  <input id="admin-todo-due" name="due_date" type="date" value={due} min={start || undefined} onChange={e=>setDue(e.target.value)} style={{ ...inputStyle, cursor:"pointer", width:"100%", minHeight:44 }}/>
+                  <input id="admin-todo-due" name="due_date" type="date" value={due} min={start && start !== due ? start : undefined} onChange={e=>{ const next = e.target.value; if (start && start === due) setStart(next); setDue(next); }} style={{ ...inputStyle, cursor:"pointer", width:"100%", minHeight:44 }}/>
                 </div>
                 <div>
                   <label style={fieldLabel} htmlFor="admin-todo-start">시작일</label>
@@ -13091,6 +13093,8 @@ function HubPage({ me, onSelect, onLogout, onChangePw }) {
                   date,
                   token: (previous?.token || 0) + 1,
                 }))}
+                canEditTodo={(todo) => isSuperAdmin(me)
+                  || (teacherTodoMode && todo?.assignee_id === me.id && todo?.created_by === me.id)}
                 onRequestTodoEdit={(todoId) => setQuickTodoRequest(previous => ({
                   date: "",
                   editId: todoId,
