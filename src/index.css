@@ -2216,6 +2216,19 @@ select.my-profile-input {
   text-decoration: line-through;
   opacity: 0.55;
 }
+.hub-todo-calendar__detail-edit {
+  margin-left: auto;
+  flex-shrink: 0;
+  border: 1px solid #bfdbfe;
+  border-radius: 7px;
+  background: #fff;
+  color: #1d4ed8;
+  padding: 5px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .hub-todo-calendar__detail-delete {
   margin-left: auto;
   border: 0;
