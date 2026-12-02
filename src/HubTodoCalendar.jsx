@@ -416,6 +416,7 @@ export default function HubTodoCalendar({
   me = null,
   onRequestTodoCreate = null,
   onRequestTodoEdit = null,
+  onRequestTodoDelete = null,
   canEditTodo = () => false,
   onToggleTodo = null,
 }) {
@@ -1056,6 +1057,14 @@ export default function HubTodoCalendar({
                     aria-label={`${todo.content} 날짜 변경`}
                     onClick={() => onRequestTodoEdit(todo.id)}
                   >날짜 변경</button>
+                ) : null}
+                {onRequestTodoDelete && canEditTodo(todo) ? (
+                  <button
+                    type="button"
+                    className="hub-todo-calendar__detail-delete"
+                    aria-label={`${todo.content} 삭제`}
+                    onClick={() => onRequestTodoDelete(todo.id)}
+                  >삭제</button>
                 ) : null}
               </li>
             ))}
