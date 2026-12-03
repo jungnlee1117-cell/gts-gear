@@ -11,6 +11,19 @@ function reminderDue(message, today) {
   return today >= reminder.toISOString().slice(0, 10) && today <= message.scheduled_on;
 }
 
+// Store the title and message together within the existing private notice field.
+const TITLE_PREFIX = "[GTS Notice] ";
+function readNotice(value) {
+  const separator = value.indexOf("\n");
+  if (!value.startsWith(TITLE_PREFIX) || separator < 0) return { title: "", body: value };
+  return { title: value.slice(TITLE_PREFIX.length, separator), body: value.slice(separator + 1) };
+}
+
+function NoticeCopy({ value }) {
+  const { title, body } = readNotice(value);
+  return <>{title && <p><strong>{title}</strong></p>}{body && <p>{body}</p>}</>;
+}
+
 export function TeacherMessagePopup({ supabase, me }) {
   const [pending, setPending] = useState([]);
   const [dismissed, setDismissed] = useState(false);
@@ -30,6 +43,7 @@ export function TeacherMessagePopup({ supabase, me }) {
     return () => { cancelled = true; };
   }, [supabase, me?.id]);
   const message = pending[0];
+  const copy = readNotice(message?.body || "");
   if (dismissed || (!message && !error)) return null;
   async function confirm() {
     if (busy) return;
@@ -41,9 +55,9 @@ export function TeacherMessagePopup({ supabase, me }) {
   }
   return createPortal(<div className="teacher-notice-overlay teacher-notice-overlay--popup"><section className="teacher-notice-popup" role="dialog" aria-modal="true" aria-labelledby="teacher-notice-title">
     <button className="teacher-notice-close" type="button" onClick={() => setDismissed(true)} aria-label="안내 닫기">×</button>
-    <h2 id="teacher-notice-title">{message?.read_at ? "GTS Reminder" : "GTS Notice"}</h2>
+    <h2 id="teacher-notice-title">{copy.title || (message?.read_at ? "GTS Reminder" : "GTS Notice")}</h2>
     {message?.scheduled_on && <p className="teacher-notice-date">일정 <strong>{message.scheduled_on.replaceAll("-", ". ")}</strong></p>}
-    {message && <p className="teacher-notice-body">{message.body}</p>}
+    {copy.body && <p className="teacher-notice-body">{copy.body}</p>}
     {pending.length > 1 && <small className="teacher-notice-count">확인할 안내 {pending.length}개</small>}
     {error && <p role="alert" className="teacher-notice-error">{error}</p>}
     {message && <button className="teacher-notice-confirm" type="button" onClick={confirm} disabled={busy}>확인</button>}
@@ -56,6 +70,7 @@ export function TeacherNoticeManager({ supabase, me }) {
   const [teachers, setTeachers] = useState([]);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState([]);
+  const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [date, setDate] = useState("");
   const [items, setItems] = useState([]);
@@ -73,13 +88,13 @@ export function TeacherNoticeManager({ supabase, me }) {
   if (me?.id !== OWNER) return null;
   async function send(e) {
     e.preventDefault();
-    if (!body.trim() || !selected.length || busy) return;
+    if (!title.trim() || !selected.length || busy) return;
     if (date && date < todayKst()) { setError("일정 날짜는 오늘 이후로 선택해 주세요."); return; }
     setBusy(true); setError("");
-    const rows = selected.map(id => ({ sender_id: me.id, recipient_id: id, body: body.trim(), scheduled_on: date || null, is_notice: true }));
+    const rows = selected.map(id => ({ sender_id: me.id, recipient_id: id, body: TITLE_PREFIX + title.trim() + "\n" + body.trim(), scheduled_on: date || null, is_notice: true }));
     const { error: err } = await supabase.from("gts_talk_messages").insert(rows);
     if (err) setError("안내를 저장하지 못했습니다. 다시 시도해 주세요.");
-    else { setBody(""); setDate(""); setSelected([]); await load(); }
+    else { setTitle(""); setBody(""); setDate(""); setSelected([]); await load(); }
     setBusy(false);
   }
   return <><button className="teacher-notice-launch" onClick={() => setOpen(true)}>📨 선생님 안내</button>
@@ -93,11 +108,13 @@ export function TeacherNoticeManager({ supabase, me }) {
         <div className="teacher-notice-recipients">{teachers.filter(t => t.name.includes(query.trim())).map(t => <label key={t.id}><input type="checkbox" checked={selected.includes(t.id)} onChange={e => setSelected(s => e.target.checked ? [...s, t.id] : s.filter(x => x !== t.id))}/>{t.name}</label>)}</div>
         </details>
         <small>{teachers.filter(t => selected.includes(t.id)).map(t => t.name).join(", ")}</small>
-        <label htmlFor="notice-body">Notice</label><textarea id="notice-body" value={body} onChange={e => setBody(e.target.value)} maxLength={2000} required placeholder="예: 이번 주 미팅에 참석할 수 있는지 알려 주세요."/>
+        <label htmlFor="notice-heading">Title</label>
+        <input id="notice-heading" value={title} onChange={e => setTitle(e.target.value)} maxLength={80} required placeholder="예: 교구 수량 확인 부탁드려요"/>
+        <label htmlFor="notice-body">Notice <span>Optional</span></label><textarea id="notice-body" value={body} onChange={e => setBody(e.target.value)} maxLength={1900} placeholder="예: 이번 주 미팅에 참석할 수 있는지 알려 주세요."/>
         <label htmlFor="notice-date">Event Date <span>Optional</span></label><input id="notice-date" type="date" value={date} min={todayKst()} onChange={e => setDate(e.target.value)}/><small>날짜를 넣으면 일정 7일 전부터 다시 안내합니다. 7일 이내에 처음 확인하면 별도 재알림은 없습니다.</small>
         {error && <p className="teacher-notice-error" role="alert">{error}</p>}
-        <button className="teacher-notice-submit" disabled={busy || !body.trim() || !selected.length}>안내 등록</button>
-      </form><div className="teacher-notice-history"><h3>보낸 안내와 확인 현황</h3>{!items.length && <p>등록한 안내가 없습니다.</p>}{items.map(m => <article key={m.id}><strong>{teachers.find(t => t.id === m.recipient_id)?.name || "선생님"}</strong><span className={m.read_at ? "confirmed" : "waiting"}>{m.read_at ? "확인함" : "확인 전"}</span><p>{m.body}</p><small>{m.scheduled_on ? `일정 ${m.scheduled_on} · ` : ""}{new Date(m.created_at).toLocaleDateString("ko-KR")} 등록{m.reminder_read_at ? " · 일정 재확인함" : ""}</small></article>)}</div></div>
+        <button className="teacher-notice-submit" disabled={busy || !title.trim() || !selected.length}>안내 등록</button>
+      </form><div className="teacher-notice-history"><h3>보낸 안내와 확인 현황</h3>{!items.length && <p>등록한 안내가 없습니다.</p>}{items.map(m => <article key={m.id}><strong>{teachers.find(t => t.id === m.recipient_id)?.name || "선생님"}</strong><span className={m.read_at ? "confirmed" : "waiting"}>{m.read_at ? "확인함" : "확인 전"}</span><NoticeCopy value={m.body}/><small>{m.scheduled_on ? `일정 ${m.scheduled_on} · ` : ""}{new Date(m.created_at).toLocaleDateString("ko-KR")} 등록{m.reminder_read_at ? " · 일정 재확인함" : ""}</small></article>)}</div></div>
     </section></div>, document.body)}
   </>;
 }
@@ -119,7 +136,7 @@ export function PersonalNoticeArchive({ supabase, teacherId }) {
     {result?.data?.length === 0 && <p>받은 개인 공지가 없습니다.</p>}
     {result?.data?.map(notice => <article key={notice.id}>
       <small>{new Date(notice.created_at).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" })} · {notice.read_at ? "확인함" : "확인 전"}</small>
-      <p>{notice.body}</p>
+      <NoticeCopy value={notice.body}/>
       {notice.scheduled_on && <small>Event Date · {notice.scheduled_on}</small>}
     </article>)}
   </details>;

@@ -69,3 +69,13 @@
   text-align: left;
   cursor: pointer;
 }
+
+.teacher-notice-manager #notice-heading {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #d9e3db;
+  border-radius: 9px;
+  font: inherit;
+}
+.teacher-notice-overlay--popup h2 { overflow-wrap: anywhere; }
