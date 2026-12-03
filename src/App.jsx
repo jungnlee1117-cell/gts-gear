@@ -33,7 +33,7 @@ import { invokeKiosk } from "./kioskApi.js";
 import { registerItemsBrowsePage } from "./itemsBrowseRegistry.js";
 import UserMenuDropdown from "./UserMenuDropdown.jsx";
 import PushInboxBell from "./PushInboxBell.jsx";
-import { TeacherMessagePopup, TeacherNoticeManager } from "./TeacherMessages.jsx";
+import { PersonalNoticeArchive, TeacherMessagePopup, TeacherNoticeManager } from "./TeacherMessages.jsx";
 import PushNotificationPrompt from "./PushNotificationPrompt.jsx";
 import GitiAssistant from "./GitiAssistant.jsx";
 import GitiReportSection from "./GitiReportSection.jsx";
@@ -14771,6 +14771,14 @@ function EquipmentApp({ onBack, me, session }) {
 
     return (
       <>
+        {page === gearHomePage(me) && !isGearPlatformAdmin(me) && (() => {
+          const latest = notices.filter(n => (n.audience_type || "all") === "all" && !n.institution_id).slice(0, 3);
+          if (!latest.length) return null;
+          return <section className="teacher-notice-archive" aria-label="전체 공지">
+            <strong>전체 공지</strong>
+            {latest.map(n => <button key={n.id} type="button" onClick={() => setPage("notices", { noticeId: n.id })}>{n.title}</button>)}
+          </section>;
+        })()}
         {page==="dashboard"&&<DashboardPage me={me} items={items} teachers={teachers} reqs={reqs} ris={ris} rets={rets} reservations={reservations} onApprove={approveReq} onReject={rejectReq} onApproveRet={approveReturn} onDamage={confirmDamage} onLoss={confirmLoss} onApproveReservation={approveReservation} onRejectReservation={rejectReservation} setPage={setPage} onForceReturn={forceReturnRentalItem} adminTodos={adminTodos} onAddTodo={addAdminTodo} onToggleTodo={toggleAdminTodo} onDeleteTodo={deleteAdminTodo} onUpdateTodo={updateAdminTodo}/>}
         {page==="rental-status"&&<RentalStatusPage me={me} teachers={teachers} reqs={reqs} ris={ris} rets={rets} items={items} onForceReturn={forceReturnRentalItem}/>}
         {page==="long-term"&&<LongTermAdminPage me={me} items={items} teachers={teachers} ris={ris} reqs={reqs} setRIs={setRIs}/>}
@@ -14935,6 +14943,7 @@ function EquipmentApp({ onBack, me, session }) {
         {page==="rental-manage"&&<RentalManageHubPage me={me} setPage={setPage}/>}
         {page==="stats"&&<StatsPage me={me} items={items} ris={ris} reqs={reqs} teachers={teachers}/>}
         {page==="report"&&isItemAdmin(me)&&<ReportPage me={me} items={items} ris={ris} rets={rets} reqs={reqs} teachers={teachers}/>}
+        {page==="notices"&&<PersonalNoticeArchive key={me.id} supabase={supabase} teacherId={me.id}/>}
         {page==="notices"&&(
           <NoticesPage
             me={me}
