@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import "./TeacherMessages.css";
 
 const OWNER = "252756b8-8ba6-4701-a41f-812b5f5b6a8c";
@@ -12,6 +13,7 @@ function reminderDue(message, today) {
 
 export function TeacherMessagePopup({ supabase, me }) {
   const [pending, setPending] = useState([]);
+  const [dismissed, setDismissed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -28,7 +30,7 @@ export function TeacherMessagePopup({ supabase, me }) {
     return () => { cancelled = true; };
   }, [supabase, me?.id]);
   const message = pending[0];
-  if (!message && !error) return null;
+  if (dismissed || (!message && !error)) return null;
   async function confirm() {
     if (busy) return;
     setBusy(true); setError("");
@@ -37,16 +39,19 @@ export function TeacherMessagePopup({ supabase, me }) {
     else setPending(current => current.filter(m => m.id !== message.id));
     setBusy(false);
   }
-  return <div className="teacher-notice-overlay"><section className="teacher-notice-popup" role="dialog" aria-modal="true" aria-label="GTS 안내">
-    <span className="teacher-notice-label">GTS 안내 {message?.read_at ? "· 일정 다시 알림" : ""}</span>
-    <h2>선생님께 전하는 안내</h2>
-    {message?.scheduled_on && <p className="teacher-notice-date">📅 일정: {message.scheduled_on}</p>}
+  return createPortal(<div className="teacher-notice-overlay teacher-notice-overlay--popup"><section className="teacher-notice-popup" role="dialog" aria-modal="true" aria-labelledby="teacher-notice-title">
+    <button className="teacher-notice-close" type="button" onClick={() => setDismissed(true)} aria-label="안내 닫기">×</button>
+    <div className="teacher-notice-mark" aria-hidden="true">✦</div>
+    <span className="teacher-notice-label">{message?.read_at ? "일정 다시 알림" : "GTS MESSAGE"}</span>
+    <h2 id="teacher-notice-title">선생님께 전하는 안내</h2>
+    <div className="teacher-notice-divider"/>
+    {message?.scheduled_on && <p className="teacher-notice-date">일정 <strong>{message.scheduled_on.replaceAll("-", ". ")}</strong></p>}
     {message && <p className="teacher-notice-body">{message.body}</p>}
-    {pending.length > 1 && <small>확인할 안내가 {pending.length}개 있습니다.</small>}
+    {pending.length > 1 && <small className="teacher-notice-count">확인할 안내 {pending.length}개</small>}
     {error && <p role="alert" className="teacher-notice-error">{error}</p>}
-    {message && <button onClick={confirm} disabled={busy}>확인했습니다</button>}
-    {!message && error && <button onClick={() => window.location.reload()}>새로고침</button>}
-  </section></div>;
+    {message && <button className="teacher-notice-confirm" type="button" onClick={confirm} disabled={busy}>확인</button>}
+    {!message && error && <button className="teacher-notice-confirm" type="button" onClick={() => window.location.reload()}>새로고침</button>}
+  </section></div>, document.body);
 }
 
 export function TeacherNoticeManager({ supabase, me }) {
