@@ -41,3 +41,34 @@
   color: #395745;
   line-height: 1;
 }
+
+.teacher-notice-picker,
+.teacher-notice-archive {
+  padding: 14px;
+  margin: 0 0 12px;
+  border: 1px solid #dce8df;
+  border-radius: 12px;
+  background: #fff;
+  color: #193728;
+}
+.teacher-notice-picker summary,
+.teacher-notice-archive summary { cursor: pointer; font-weight: 700; }
+.teacher-notice-picker input[type="search"] {
+  width: 100%;
+  padding: 9px;
+  margin: 10px 0;
+  border: 1px solid #d9e3db;
+  border-radius: 8px;
+}
+.teacher-notice-archive article { padding: 12px 0; border-top: 1px solid #edf0ed; }
+.teacher-notice-archive article p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.teacher-notice-archive > button {
+  display: block;
+  margin-top: 8px;
+  padding: 5px 0;
+  border: 0;
+  background: transparent;
+  color: #247541;
+  text-align: left;
+  cursor: pointer;
+}
