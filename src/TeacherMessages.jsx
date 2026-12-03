@@ -41,10 +41,7 @@ export function TeacherMessagePopup({ supabase, me }) {
   }
   return createPortal(<div className="teacher-notice-overlay teacher-notice-overlay--popup"><section className="teacher-notice-popup" role="dialog" aria-modal="true" aria-labelledby="teacher-notice-title">
     <button className="teacher-notice-close" type="button" onClick={() => setDismissed(true)} aria-label="안내 닫기">×</button>
-    <div className="teacher-notice-mark" aria-hidden="true">✦</div>
-    <span className="teacher-notice-label">{message?.read_at ? "일정 다시 알림" : "GTS MESSAGE"}</span>
-    <h2 id="teacher-notice-title">선생님께 전하는 안내</h2>
-    <div className="teacher-notice-divider"/>
+    <h2 id="teacher-notice-title">{message?.read_at ? "GTS Reminder" : "GTS Notice"}</h2>
     {message?.scheduled_on && <p className="teacher-notice-date">일정 <strong>{message.scheduled_on.replaceAll("-", ". ")}</strong></p>}
     {message && <p className="teacher-notice-body">{message.body}</p>}
     {pending.length > 1 && <small className="teacher-notice-count">확인할 안내 {pending.length}개</small>}
