@@ -2,18 +2,15 @@
 
 /* Personal notices are placed at the viewport level, including on mobile. */
 .teacher-notice-overlay--popup{display:grid;place-items:center;padding:20px;background:rgba(15,28,21,.56);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
-.teacher-notice-overlay--popup .teacher-notice-popup{position:relative;box-sizing:border-box;width:min(440px,100%);max-height:min(720px,calc(100dvh - 40px));padding:38px 34px 30px;border:1px solid rgba(255,255,255,.8);border-radius:24px;background:#fffefa;box-shadow:0 28px 80px rgba(8,32,20,.25);text-align:center}
+.teacher-notice-overlay--popup .teacher-notice-popup{position:relative;box-sizing:border-box;width:min(440px,100%);max-height:min(720px,calc(100dvh - 40px));padding:58px 34px 24px;border:1px solid rgba(255,255,255,.8);border-radius:24px;background:#fffefa;box-shadow:0 28px 80px rgba(8,32,20,.25);text-align:center}
 .teacher-notice-overlay--popup .teacher-notice-close{position:absolute;top:16px;right:17px;display:grid;place-items:center;width:36px;height:36px;margin:0;padding:0;border:0;border-radius:50%;background:#f2f5f0;color:#6e8072;font-size:24px;font-weight:400;line-height:1;cursor:pointer}
-.teacher-notice-mark{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 18px;border-radius:18px;background:#e9f4e9;color:#34764a;font-size:26px}
-.teacher-notice-overlay--popup .teacher-notice-label{display:block;color:#4b8860;font-size:11px;font-weight:800;letter-spacing:.14em}
-.teacher-notice-overlay--popup h2{margin:9px 0 20px;color:#193728;font-size:22px;letter-spacing:-.04em}
-.teacher-notice-divider{height:1px;background:#e9eee6;margin:0 0 20px}
-.teacher-notice-overlay--popup .teacher-notice-body{margin:18px 0 24px;color:#34473a;font-size:16px;line-height:1.75;text-align:left}
+.teacher-notice-overlay--popup h2{margin:0 0 18px;color:#193728;font-size:22px;letter-spacing:-.04em}
+.teacher-notice-overlay--popup .teacher-notice-body{margin:18px 0 24px;color:#34473a;font-size:16px;line-height:1.75;text-align:center}
 .teacher-notice-overlay--popup .teacher-notice-date{display:flex;justify-content:space-between;margin:0;padding:11px 14px;background:#edf6ec;color:#477359;font-size:13px;text-align:left}
 .teacher-notice-count{display:block;margin:0 0 8px;color:#7e8d80}
-.teacher-notice-overlay--popup .teacher-notice-confirm{width:100%;margin:8px 0 0;padding:14px;border:0;border-radius:12px;background:#287247;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.teacher-notice-overlay--popup .teacher-notice-confirm{width:100%;margin:8px 0 0;padding:14px;border:0;border-radius:999px;background:#246044;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
 .teacher-notice-overlay--popup .teacher-notice-confirm:disabled{opacity:.5}
-@media(max-width:480px){.teacher-notice-overlay--popup{padding:16px}.teacher-notice-overlay--popup .teacher-notice-popup{padding:34px 24px 24px;max-height:calc(100dvh - 32px)}}
+@media(max-width:480px){.teacher-notice-overlay--popup{padding:16px}.teacher-notice-overlay--popup .teacher-notice-popup{padding:54px 24px 24px;max-height:calc(100dvh - 32px)}}
 
 .teacher-notice-overlay--manager {
   display: grid;
@@ -72,3 +69,13 @@
   text-align: left;
   cursor: pointer;
 }
+
+.teacher-notice-manager #notice-heading {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #d9e3db;
+  border-radius: 9px;
+  font: inherit;
+}
+.teacher-notice-overlay--popup h2 { overflow-wrap: anywhere; }
