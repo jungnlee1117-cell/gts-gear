@@ -85,7 +85,7 @@ export function TeacherNoticeManager({ supabase, me }) {
     setBusy(false);
   }
   return <><button className="teacher-notice-launch" onClick={() => setOpen(true)}>📨 선생님 안내</button>
-    {open && <div className="teacher-notice-overlay"><section className="teacher-notice-manager" role="dialog" aria-modal="true" aria-label="선생님 안내 관리">
+    {open && createPortal(<div className="teacher-notice-overlay teacher-notice-overlay--manager"><section className="teacher-notice-manager" role="dialog" aria-modal="true" aria-label="선생님 안내 관리">
       <header><div><h2>선생님 안내</h2><p>로그인할 때 안내를 보여주고 확인 여부를 확인합니다.</p></div><button type="button" onClick={() => setOpen(false)} aria-label="닫기">×</button></header>
       <div className="teacher-notice-manager-content"><form onSubmit={send}>
         <label>받는 선생님 <span>({selected.length}명 선택)</span></label>
@@ -95,6 +95,6 @@ export function TeacherNoticeManager({ supabase, me }) {
         {error && <p className="teacher-notice-error" role="alert">{error}</p>}
         <button className="teacher-notice-submit" disabled={busy || !body.trim() || !selected.length}>안내 등록</button>
       </form><div className="teacher-notice-history"><h3>보낸 안내와 확인 현황</h3>{!items.length && <p>등록한 안내가 없습니다.</p>}{items.map(m => <article key={m.id}><strong>{teachers.find(t => t.id === m.recipient_id)?.name || "선생님"}</strong><span className={m.read_at ? "confirmed" : "waiting"}>{m.read_at ? "확인함" : "확인 전"}</span><p>{m.body}</p><small>{m.scheduled_on ? `일정 ${m.scheduled_on} · ` : ""}{new Date(m.created_at).toLocaleDateString("ko-KR")} 등록{m.reminder_read_at ? " · 일정 재확인함" : ""}</small></article>)}</div></div>
-    </section></div>}
+    </section></div>, document.body)}
   </>;
 }
