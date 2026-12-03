@@ -33,6 +33,7 @@ import { invokeKiosk } from "./kioskApi.js";
 import { registerItemsBrowsePage } from "./itemsBrowseRegistry.js";
 import UserMenuDropdown from "./UserMenuDropdown.jsx";
 import PushInboxBell from "./PushInboxBell.jsx";
+import GtsTalk from "./GtsTalk.jsx";
 import PushNotificationPrompt from "./PushNotificationPrompt.jsx";
 import GitiAssistant from "./GitiAssistant.jsx";
 import GitiReportSection from "./GitiReportSection.jsx";
@@ -13021,6 +13022,7 @@ function HubPage({ me, onSelect, onLogout, onChangePw }) {
           <span className="hub-topbar__brand-text">GTS</span>
         </div>
         <div className="hub-topbar__actions">
+          <GtsTalk supabase={supabase} me={me}/>
           <PushInboxBell supabase={supabase} me={me}/>
           <RoleBadge role={me.role} isItemAdmin={me.is_item_admin}/>
           <UserMenuDropdown
