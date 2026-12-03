@@ -14,3 +14,30 @@
 .teacher-notice-overlay--popup .teacher-notice-confirm{width:100%;margin:8px 0 0;padding:14px;border:0;border-radius:12px;background:#287247;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
 .teacher-notice-overlay--popup .teacher-notice-confirm:disabled{opacity:.5}
 @media(max-width:480px){.teacher-notice-overlay--popup{padding:16px}.teacher-notice-overlay--popup .teacher-notice-popup{padding:34px 24px 24px;max-height:calc(100dvh - 32px)}}
+
+.teacher-notice-overlay--manager {
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(15, 28, 21, .56);
+}
+.teacher-notice-overlay--manager .teacher-notice-manager {
+  box-sizing: border-box;
+  min-width: 0;
+  max-height: calc(100dvh - 32px);
+  overscroll-behavior: contain;
+}
+.teacher-notice-overlay--manager .teacher-notice-manager > header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #fff;
+}
+.teacher-notice-overlay--manager header button {
+  flex: 0 0 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #f2f5f0;
+  color: #395745;
+  line-height: 1;
+}
