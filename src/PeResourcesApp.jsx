@@ -76,15 +76,15 @@ const PE_COMING_SOON_IDS = new Set();
 const QUICK_TAGS = ["4세 균형", "축구", "영어체육", "점프활동", "공놀이", "밸런스"];
 
 const DEFAULT_PE_CATEGORIES = [
-  { id: "age-program", num: 1, title: "연령별 프로그램", color: "#22c55e", bg: "#ecfdf5",
+  { id: "age-program", num: 2, title: "연령별 프로그램", color: "#22c55e", bg: "#ecfdf5",
     items: ["3, 4세 프로그램", "5, 6세 프로그램", "7세 프로그램"], subs: ["3-4세", "5-6세", "7세"], icon: "users" },
-  { id: "sports", num: 2, title: "스포츠종목", color: "#3b82f6", bg: "#eff6ff",
+  { id: "sports", num: 3, title: "스포츠종목", color: "#3b82f6", bg: "#eff6ff",
     items: ["축구", "농구", "테니스", "배드민턴", "티볼", "체조"], subs: ["축구", "농구", "테니스", "배드민턴", "티볼", "체조"], icon: "ball" },
-  { id: "english-pe", num: 3, title: "영어체육자료", color: "#8b5cf6", bg: "#f5f3ff",
+  { id: "english-pe", num: 4, title: "영어체육자료", color: "#8b5cf6", bg: "#f5f3ff",
     items: ["TPR 표현", "주제별 표현", "영어 게임", "영어 노래", "영어 대본", "영어 체육 활동"],
     subs: ["TPR", "주제별", "게임", "노래", "대본", "활동"], icon: "abc" },
-  { id: "lesson-plan", num: 4, title: "수업계획안", color: "#2563eb", bg: "#eff6ff",
-    items: ["연간 수업 계획안", "어린이집 수업 계획안", "영어유치원 수업 계획안"],
+  { id: "lesson-plan", num: 1, title: "어플사용방법", color: "#2563eb", bg: "#eff6ff",
+    items: ["교구 대여·반납", "수업 완료 체크", "홈 화면 추가"],
     subs: ["연간", "어린이집", "영어유치원"], icon: "clipboard" },
   { id: "events", num: 5, title: "행사자료", color: "#ec4899", bg: "#fdf2f8",
     items: ["운동회", "물놀이", "할로윈", "크리스마스", "가족참여수업", "아빠참여수업"],
