@@ -24082,3 +24082,16 @@ td > .sch-inst-ended-badge { margin-left: 0; }
 .tme-info input[readonly] { background: #f8fafc !important; }
 .tme-info input::placeholder, .tme-text textarea::placeholder { color: #94a3b8; -webkit-text-fill-color: #94a3b8; }
 .tme-radio input { accent-color: #2563eb; background: transparent !important; }
+
+/* Keep the hub controls together on phones. */
+@media (max-width: 640px) {
+  .hub-topbar { padding-left: 8px; padding-right: 8px; gap: 4px; }
+  .hub-topbar__brand { flex: none; gap: 4px; }
+  .hub-topbar__brand-text { display: none; }
+  .hub-topbar__actions { flex-wrap: nowrap; justify-content: flex-end; gap: 4px; min-width: 0; white-space: nowrap; }
+  .hub-topbar__actions > span { padding-left: 6px !important; padding-right: 6px !important; }
+  .hub-topbar__actions .teacher-notice-launch { padding-left: 6px; padding-right: 6px; font-size: 11px; white-space: nowrap; }
+  .hub-topbar__actions .push-inbox-bell { width: 36px; height: 36px; }
+  .hub-user-menu-trigger { padding-left: 6px; padding-right: 6px; }
+  .hub-user-menu-trigger .user-menu__profile-link { margin-left: 0; padding-left: 0; border-left: 0; }
+}
