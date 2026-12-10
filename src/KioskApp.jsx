@@ -1,3 +1,4 @@
+import RentalQuantityDialog from "./RentalQuantityDialog.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { QRCodeCanvas } from "qrcode.react";
 import {
@@ -618,7 +619,7 @@ export default function KioskApp() {
   const [step, setStep] = useState("pick"); // pick | cart | qty | teacher | pin | list
   const [selectedItem, setSelectedItem] = useState(null);
   const [cart, setCart] = useState([]);
-  const [qty, setQty] = useState(1);
+  const quantityItem = items.find(item => item.id === selectedItem);
   const [selectedTeacher, setSelectedTeacher] = useState(null);
   const [teacherPin, setTeacherPin] = useState("");
   const [teacherSearch, setTeacherSearch] = useState("");
@@ -746,7 +747,6 @@ export default function KioskApp() {
     setStep("pick");
     setSelectedItem(null);
     setCart([]);
-    setQty(1);
     setSelectedTeacher(null);
     setTeacherPin("");
     setTeacherSearch("");
@@ -1308,9 +1308,7 @@ export default function KioskApp() {
       setFlowError("재고가 없습니다.");
       return;
     }
-    if (addToCartWithGuideCheck(catalogItem, 1)) {
-      setToastMsg("장바구니에 담겼어요!");
-    }
+    setSelectedItem(catalogItem.id);
   };
 
   const returnToWeekList = () => {
@@ -1321,19 +1319,6 @@ export default function KioskApp() {
     setRentFromWeek(false);
     setFlowError("");
     pinSubmitting.current = false;
-  };
-
-  const pickItemForRent = (item) => {
-    if (!item?.id) return;
-    if (cart.some((c) => c.id === item.id)) {
-      removeFromCart(item.id);
-      setFlowError("");
-      setToastMsg("선택 해제했어요");
-      return;
-    }
-    if (addToCartWithGuideCheck(item, 1)) {
-      setToastMsg("장바구니에 담겼어요!");
-    }
   };
 
   const goRentCart = () => {
@@ -1643,6 +1628,18 @@ export default function KioskApp() {
           }}
         />
       ) : null}
+      {quantityItem ? (
+        <RentalQuantityDialog name={quantityItem.name}
+          available={Math.max(0, quantityItem.available - (cartQtyById[quantityItem.id] || 0))}
+          onCancel={() => setSelectedItem(null)}
+          onConfirm={quantity => {
+            setSelectedItem(null);
+            if (addToCartWithGuideCheck(quantityItem, quantity)) {
+              setToastMsg(`${quantity}개를 장바구니에 담았어요.`);
+            }
+          }}
+        />
+      ) : null}
       {guideConfirm ? (
         <RegularClassAddConfirmModal
           guide={guideConfirm.guide}
@@ -1651,7 +1648,7 @@ export default function KioskApp() {
           onConfirm={() => {
             const { item, quantity } = guideConfirm;
             setGuideConfirm(null);
-            if (addToCart(item, quantity)) {
+            if (addToCart(items.find(entry => entry.id === item.id), quantity)) {
               setToastMsg("장바구니에 담겼어요!");
             }
           }}
@@ -2030,10 +2027,10 @@ export default function KioskApp() {
                     setMode("rent");
                     setStep("cart");
                   }}
-                  aria-label={cart.length ? `장바구니 확인, ${cartCount}개` : "교구를 클릭하면 장바구니에 담깁니다"}
+                  aria-label={cart.length ? `장바구니 확인, ${cartCount}개` : "교구를 누르면 대여 수량을 선택할 수 있습니다"}
                 >
                   <ShoppingBag size={36} strokeWidth={2.2} aria-hidden />
-                  <p>{cart.length ? <>장바구니 확인<br />{cartCount}개 담김</> : <>교구를 클릭하면<br />장바구니에 담겨요</>}</p>
+                  <p>{cart.length ? <>장바구니 확인<br />{cartCount}개 담김</> : <>교구를 눌러<br />수량을 선택하세요</>}</p>
                 </button>
               ) : null}
               {!busy && !(monthGear?.weeks || []).length ? (

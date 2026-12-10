@@ -1,3 +1,4 @@
+import RentalQuantityDialog from "./RentalQuantityDialog.jsx";
 // ═══════════════════════════════════════════════════════════════════════
 // GTS 교구 대여 관리 시스템 v4 — 리디자인 버전
 // ═══════════════════════════════════════════════════════════════════════
@@ -4907,6 +4908,36 @@ function DashboardPage({me,items,teachers,reqs,ris,rets,reservations,onApprove,o
 // ═══════════════════════════════════════════════════════════════════════
 // 교구 목록 — 리디자인
 // ═══════════════════════════════════════════════════════════════════════
+function RentalCartButton({ item, available, cart, setCart, compact = false }) {
+  const [choosing, setChoosing] = useState(false);
+  const isSingleItem = line => line.item_id === item.id && !line.set_id;
+  const line = cart.find(isSingleItem);
+  const remaining = rows => Math.max(0, available - rows.reduce(
+    (total, row) => total + (row.item_id === item.id ? Number(row.quantity) : 0), 0,
+  ));
+  const max = remaining(cart);
+
+  function confirmQuantity(quantity) {
+    setCart(previous => {
+      if (previous.some(isSingleItem) || quantity > remaining(previous)) return previous;
+      return [...previous, { item_id: item.id, quantity, due_date: "" }];
+    });
+    setChoosing(false);
+  }
+
+  return (
+    <>
+      <Btn sm={compact} full={!compact} color={line ? "#64748b" : DS.primary}
+        disabled={!line && max < 1}
+        onClick={() => line ? setCart(rows => rows.filter(row => !isSingleItem(row))) : setChoosing(true)}>
+        {line ? `${line.quantity}개 담김 · 빼기` : max < 1 ? "대여 불가" : compact ? "담기" : "장바구니 담기"}
+      </Btn>
+      {choosing && <RentalQuantityDialog name={item.name} available={max}
+        onCancel={() => setChoosing(false)} onConfirm={confirmQuantity} />}
+    </>
+  );
+}
+
 function ItemsPage({items,setItems,itemSets,ris,rets,reqs,teachers,me,cart,setCart,reservations,onDetail,onSetDetail,onSaveItem,onSaveSet,onDeleteItem,onDeleteSet,onSubmitReservation,onCancelReservation,openAddOnMount=false,setPage,onQuantityAdjusted}) {
   const { categoryMap, categoryKeys } = useGearCategories();
   const [q,setQ]=useState("");const[catF,setCatF]=useState("ALL");const[brF,setBrF]=useState("ALL");
@@ -4935,8 +4966,7 @@ function ItemsPage({items,setItems,itemSets,ris,rets,reqs,teachers,me,cart,setCa
     else r=[...r].sort((a,b)=>a.code.localeCompare(b.code));
     return r;
   },[items,catF,brF,avOnly,q,sortBy,ris,rets]);
-  const inCart=id=>cart.some(c=>c.item_id===id);
-  const toggle=item=>{if(inCart(item.id)){setCart(p=>p.filter(c=>c.item_id!==item.id));return;}if(availQty(item,ris,rets)===0)return;setCart(p=>[...p,{item_id:item.id,quantity:1,due_date:""}]);};
+  const inCart=id=>cart.some(c=>c.item_id===id && !c.set_id);
   const availCount=useMemo(()=>items.reduce((s,i)=>s+availQty(i,ris,rets),0),[items,ris,rets]);
 
   const handleDelete = async (item) => {
@@ -5247,12 +5277,7 @@ function ItemsPage({items,setItems,itemSets,ris,rets,reqs,teachers,me,cart,setCa
 
             <div style={{display:"flex",gap:7,flexWrap:"wrap"}}>
               <Btn sm ghost color={DS.textSecondary} onClick={()=>onDetail(item)}>상세보기</Btn>
-              <Btn sm
-                color={added?"#dc2626":avail>0?DS.primary:"#cbd5e1"}
-                disabled={!added&&avail===0}
-                onClick={()=>toggle(item)}>
-                {added?"빼기":avail>0?"담기":"불가"}
-              </Btn>
+              <RentalCartButton key={item.id} item={item} available={avail} cart={cart} setCart={setCart} compact />
               {!canManage(me) && (
                 myRes ? (
                   <Btn
@@ -5547,7 +5572,7 @@ function ItemsBrowsePage({
     return r.sort((a, b) => a.data.name.localeCompare(b.data.name, "ko"));
   }, [items, itemSets, catF, brF, availF, kindF, q, ris, rets, categoryMap]);
 
-  const inCart = id => cart.some(c => c.item_id === id);
+  const inCart = id => cart.some(c => c.item_id === id && !c.set_id);
   const pendingRes = itemId => getTeacherPendingReservation(reservations, me.id, itemId);
 
   const scheduleByItem = useMemo(() => {
@@ -5558,15 +5583,6 @@ function ItemsBrowsePage({
     });
     return map;
   }, [items, ris, rets, reqs, reservations, teachers]);
-
-  const handleRent = (item) => {
-    if (availQty(item, ris, rets) === 0) return;
-    if (inCart(item.id)) {
-      setCart(p => p.filter(c => c.item_id !== item.id));
-      return;
-    }
-    setCart(p => [...p, { item_id: item.id, quantity: 1, due_date: "" }]);
-  };
 
   const availFilterBtn = (key, label) => {
     const active = availF === key;
@@ -6045,14 +6061,7 @@ function ItemsBrowsePage({
                   {!kioskMode ? <ItemScheduleLines lines={scheduleLines}/> : null}
                   {!readOnly ? (
                   <div style={{ marginTop: "auto", paddingTop: 14, display: "flex", flexDirection: "column", gap: 8 }}>
-                    <Btn
-                      full
-                      color={avail > 0 ? (added ? "#64748b" : DS.primary) : "#cbd5e1"}
-                      disabled={avail === 0}
-                      onClick={() => handleRent(item)}
-                    >
-                      {avail === 0 ? "대여 불가" : added ? "담김 · 빼기" : "장바구니 담기"}
-                    </Btn>
+                    <RentalCartButton key={item.id} item={item} available={avail} cart={cart} setCart={setCart} />
                     {!kioskMode ? (
                       myRes ? (
                         <Btn
@@ -6400,7 +6409,7 @@ function ItemDetailPage({item,ris,rets,reqs,teachers,cart,setCart,onBack,backLab
   const [activityLightbox, setActivityLightbox] = useState(null);
   const activityPhotos = useMemo(() => parseActivityPhotos(item), [item]);
   const admin = canManage(me);
-  const avail=availQty(item,ris,rets),added=cart.some(c=>c.item_id===item.id);
+  const avail=availQty(item,ris,rets);
   const currR=ris.filter(ri=>["rented","partial_returned"].includes(ri.status)&&ri.item_id===item.id);
   const history=useMemo(()=>buildItemRentalHistory(item.id,ris,reqs,teachers,rets),[item.id,ris,reqs,teachers,rets]);
   const ytId=(url)=>{if(!url)return null;const m=url.match(/(?:v=|embed\/|youtu\.be\/)([a-zA-Z0-9_-]{11})/);return m?m[1]:null;};
@@ -6490,12 +6499,7 @@ function ItemDetailPage({item,ris,rets,reqs,teachers,cart,setCart,onBack,backLab
 
         <RegularClassGuideSection lines={regularClassGuideLines}/>
 
-        <Btn full
-          color={added?"#dc2626":avail>0?DS.primary:"#cbd5e1"}
-          disabled={!added&&avail===0}
-          onClick={()=>{if(added)setCart(p=>p.filter(c=>c.item_id!==item.id));else setCart(p=>[...p,{item_id:item.id,quantity:1,due_date:""}]);}}>
-          {added?"장바구니에서 빼기":avail>0?"장바구니에 담기":"대여 불가"}
-        </Btn>
+        <RentalCartButton key={item.id} item={item} available={avail} cart={cart} setCart={setCart} />
 
         <div style={{...panelCard,padding:18,marginTop:14,textAlign:"center"}}>
           <div style={{fontSize:12,fontWeight:700,color:DS.textSecondary,marginBottom:12}}>교구 QR 코드</div>
@@ -10065,19 +10069,8 @@ function QrScanPage({ me, items, onFound }) {
 
 function QrRentPage({ item, ris, rets, cart, setCart, me, onOpenCart, onViewDetail, onDismiss, onQuantityAdjusted }) {
   const avail = availQty(item, ris, rets);
-  const added = cart.some(c => c.item_id === item.id);
   const teacher = me?.role === "teacher";
   const [adjustOpen, setAdjustOpen] = useState(false);
-
-  const addToCart = () => {
-    if (!teacher) return;
-    if (added) {
-      setCart(p => p.filter(c => c.item_id !== item.id));
-      return;
-    }
-    if (avail <= 0) return alert("현재 대여 가능한 수량이 없습니다.");
-    setCart(p => [...p, { item_id: item.id, quantity: 1, due_date: "" }]);
-  };
 
   return (
     <PageShell>
@@ -10146,14 +10139,7 @@ function QrRentPage({ item, ris, rets, cart, setCart, me, onOpenCart, onViewDeta
 
         {teacher ? (
           <div className="no-print" style={{ display: "flex", gap: 8, marginTop: 18, flexWrap: "wrap" }}>
-            <Btn
-              full
-              color={added ? "#dc2626" : avail > 0 ? DS.primary : "#cbd5e1"}
-              disabled={!added && avail === 0}
-              onClick={addToCart}
-            >
-              {added ? "장바구니에서 빼기" : avail > 0 ? "장바구니에 담기" : "대여 불가"}
-            </Btn>
+            <RentalCartButton key={item.id} item={item} available={avail} cart={cart} setCart={setCart} />
             <Btn full ghost disabled={!cart.length} onClick={onOpenCart}>
               대여 신청하기 ({cart.length}종)
             </Btn>
